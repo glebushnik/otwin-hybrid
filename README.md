@@ -18,7 +18,50 @@ The tutorial behind the [otwin](https://github.com/otwin-core/otwin) library —
 
 </div>
 
+## What this fork adds
 
+Can a battery model trained at 24 °C still predict capacity at 4 °C? This fork
+extends the original tutorial with a replay of two [NASA Ames battery
+runs][nasa-data]: B0005 (24 °C, 2 A) and B0048 (4 °C, 1 A). Both use a 2.7 V
+discharge cutoff.
+
+- **Direct transfer.** Fit the hybrid model on the first 40% of B0005 and keep it fixed.
+- **Refit on cold measurements.** Fit the same model on the B0048 measurements
+  available through cycle 10, 17 or 28. At each step, score both forecasts on
+  the same future B0048 measurements.
+
+| B0048 observed through cycle | Direct transfer RMSE | Cold refit RMSE |
+| --- | ---: | ---: |
+| 10 | 18.44 pp | 14.22 pp |
+| 17 | 19.05 pp | 7.59 pp |
+| 28 | 19.34 pp | 5.14 pp |
+
+RMSE is measured in percentage points of state of health (SoH). The 80% SoH
+crossing falls at cycle 21.85 by interpolation, so at cycle 28 the report only
+scores the rest of the curve. Since discharge current differs as well as
+temperature, this experiment measures how well the forecast transfers between
+the two operating conditions.
+
+### Run the fork demo
+
+From the repository root:
+
+```bash
+python -m pip install -e .
+python -m otwin_hybrid.nasa_data
+python -m otwin_hybrid.cold_replay
+```
+
+Open `cold-replay.html` in a browser. Switch between cycles 10, 17 and 28,
+then reveal the held-out measurements to compare both forecasts. The report
+runs offline once generated.
+
+The downloader uses a pinned mirror and tries GitHub's API if the raw link
+fails. It verifies the SHA-256 checksum of each download or cached file.
+
+[nasa-data]: https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/
+
+---
 
 This is where the [Otwin](https://github.com/otwin-core) project started — a [Towards Data Science post](https://towardsdatascience.com/how-to-build-a-digital-twin-b31058fd5d3e/) in 2021 about building a digital twin of a battery. It has been rebuilt: better model, a stricter evaluation, and the same worked example in **three languages**, each opening in one click.
 
@@ -261,30 +304,3 @@ See [CITATION.cff](CITATION.cff). The degradation law is Wang, J. et al. (2011),
 ## License
 
 Apache 2.0.
-
-## Cold forecast replay in this fork
-
-I added a small test for taking a battery model trained at 24 °C and using it
-on a colder run. The report compares that fixed forecast with the same hybrid
-model refitted as more 4 °C measurements come in.
-
-```bash
-python -m pip install -e .
-python -m otwin_hybrid.nasa_data
-python -m otwin_hybrid.cold_replay
-```
-
-Open `cold-replay.html` and step through the 10th, 17th and 28th discharge
-cycles. Each step uses the same held-out measurements for both forecasts.
-After the actual SoH has already crossed 80%, the report stops scoring a
-prediction for that crossing. Curve RMSE is still available.
-
-The two NASA Ames runs are B0005 (24 °C, 2 A) and B0048 (4 °C, 1 A). Both
-use a 2.7 V discharge cutoff. Since the discharge current also differs, the
-comparison is about transfer between operating conditions. The download uses
-a pinned mirror of the [NASA battery data][nasa-data]. If the raw link times
-out or fails, the downloader tries GitHub's API. It verifies the SHA-256
-checksum before using a download or a cached file. Raw files and the generated
-report stay local.
-
-[nasa-data]: https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/
