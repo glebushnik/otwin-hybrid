@@ -282,7 +282,9 @@ prediction for that crossing. Curve RMSE is still available.
 The two NASA Ames runs are B0005 (24 °C, 2 A) and B0048 (4 °C, 1 A). Both
 use a 2.7 V discharge cutoff. Since the discharge current also differs, the
 comparison is about transfer between operating conditions. The download uses
-a pinned mirror of the [NASA battery data][nasa-data]. Raw files and the
-generated report stay local.
+a pinned mirror of the [NASA battery data][nasa-data]. If the raw link times
+out or fails, the downloader tries GitHub's API. It verifies the SHA-256
+checksum before using a download or a cached file. Raw files and the generated
+report stay local.
 
 [nasa-data]: https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/
